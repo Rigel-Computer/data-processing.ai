@@ -1,0 +1,2100 @@
+<!doctype html>
+<html lang="de">
+   <head>
+      <meta charset="utf-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1" />
+      <title>data-processing.ai – Hero-Animation</title>
+      <style>
+         html,
+         body {
+            margin: 0;
+            background: transparent;
+         }
+      </style>
+   </head>
+   <body>
+      <!-- ===== Inhalt 1:1 aus dem TYPO3-CE (nur Bildpfad absolut) ===== -->
+      <style>
+         .dpaas-promo {
+            --page-ink: #263039;
+            --page-muted: #59636b;
+            --video-bg-light: #f2f0ea;
+            --video-bg-dark: #101418;
+            --video-ink-dark: #252f36;
+            --video-ink-light: #eceae4;
+            --video-muted-light: #66717b;
+            --video-muted-dark: #9da6a7;
+            --video-gold: #d9a441;
+            --video-gold-ink: #9b670c;
+            --video-steel: #788d94;
+            --video-sage: #93aa9c;
+            --video-frame-1: #7a5a1e;
+            --video-frame-2: #f3d58a;
+            --video-frame-3: #b8862b;
+            --video-frame-4: #fbe7a6;
+            --video-panel: #e3e1d9;
+            --control-surface: #fcfcf9;
+            --control-ink: #263039;
+            --control-outline: #c3c6c5;
+            --radius: 12px;
+            --font: "IBM Plex Sans", "Segoe UI", Arial, sans-serif;
+            color: var(--page-ink);
+            font-family: var(--font);
+            color-scheme: light;
+         }
+         .dpaas-promo,
+         .dpaas-promo *,
+         .dpaas-promo *::before,
+         .dpaas-promo *::after {
+            box-sizing: border-box;
+         }
+         .dpaas-promo a {
+            color: inherit;
+         }
+         .dpaas-promo button {
+            font: inherit;
+         }
+         .dpaas-promo button:focus-visible,
+         .dpaas-promo a:focus-visible,
+         .dpaas-promo canvas:focus-visible {
+            outline: 3px solid var(--video-gold-ink);
+            outline-offset: 4px;
+         }
+         .dpaas-promo [hidden] {
+            display: none !important;
+         }
+         .dpaas-promo .dp-visually-hidden {
+            position: absolute !important;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+         }
+         .dpaas-promo .dp-hero {
+            width: min(calc(100% - 36px), 1450px);
+            margin: clamp(12px, 2.5vw, 40px) auto 18px;
+         }
+         .dpaas-promo .dp-video-stage {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            overflow: hidden;
+            border-radius: var(--radius);
+            background: var(--video-bg-light);
+            isolation: isolate;
+            box-shadow:
+               0 18px 70px rgba(15, 20, 25, 0.16),
+               0 0 0 1px rgba(15, 20, 25, 0.08);
+         }
+         .dpaas-promo .dp-video-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+            touch-action: manipulation;
+         }
+         .dpaas-promo .dp-play-overlay {
+            position: absolute;
+            z-index: 3;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            padding: 24px 29px;
+            min-width: 163px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 18px;
+            background: rgba(15, 20, 24, 0.81);
+            backdrop-filter: blur(11px);
+            color: #fff;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 8px 26px rgba(0, 0, 0, 0.2);
+         }
+         .dpaas-promo .dp-play-overlay:hover {
+            background: rgba(15, 20, 24, 0.94);
+         }
+         .dpaas-promo .dp-play-symbol {
+            display: block;
+            width: 0;
+            height: 0;
+            border-top: 15px solid transparent;
+            border-bottom: 15px solid transparent;
+            border-left: 23px solid var(--video-gold);
+            margin-left: 7px;
+         }
+         .dpaas-promo .dp-contact-link {
+            position: absolute;
+            z-index: 4;
+            left: 50%;
+            top: 86.5%;
+            transform: translate(-50%, -50%);
+            background: var(--video-gold);
+            color: var(--video-bg-dark);
+            text-decoration: none;
+            border: 2px solid var(--video-gold);
+            padding: 12px 24px;
+            border-radius: 99px;
+            font-size: clamp(12px, 1.4vw, 17px);
+            font-weight: 600;
+            white-space: nowrap;
+            transition:
+               background 0.2s,
+               color 0.2s,
+               transform 0.2s;
+         }
+         .dpaas-promo .dp-contact-link:hover {
+            background: var(--video-bg-light);
+            color: var(--video-ink-dark);
+            transform: translate(-50%, -50%) scale(1.03);
+         }
+         .dpaas-promo .dp-player-controls {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            margin-top: 19px;
+            min-height: 37px;
+         }
+         .dpaas-promo .dp-nav-button,
+         .dpaas-promo .dp-replay-button {
+            background: transparent;
+            color: var(--control-ink);
+            border: 1px solid var(--control-outline);
+            border-radius: 100px;
+            min-height: 36px;
+            cursor: pointer;
+            padding: 5px 13px;
+            font-weight: 550;
+            white-space: nowrap;
+         }
+         .dpaas-promo .dp-nav-button:hover:not(:disabled),
+         .dpaas-promo .dp-replay-button:hover:not(:disabled) {
+            background: var(--control-surface);
+         }
+         .dpaas-promo .dp-nav-button:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+         }
+         .dpaas-promo .dp-replay-button {
+            font-size: 24px;
+            width: 40px;
+            padding: 0;
+            line-height: 1;
+         }
+         .dpaas-promo .dp-timeline {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+         }
+         .dpaas-promo .dp-timeline-segment {
+            flex: 1;
+            position: relative;
+            height: 6px;
+            border: none;
+            border-radius: 10px;
+            background: var(--control-outline);
+            padding: 0;
+            overflow: hidden;
+            cursor: pointer;
+         }
+         .dpaas-promo .dp-timeline-segment::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: var(--progress, 0%);
+            background: var(--video-gold-ink);
+            transition: width 0.1s linear;
+         }
+         .dpaas-promo .dp-timeline-segment.is-done::before {
+            width: 100%;
+         }
+         .dpaas-promo .dp-timeline-segment:hover {
+            height: 9px;
+         }
+         .dpaas-promo .dp-slide-counter {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: var(--page-muted);
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+         }
+         .dpaas-promo .dp-mobile-caption {
+            display: none;
+         }
+         .dpaas-promo .dp-player-hint {
+            color: var(--page-muted);
+            font-size: 12px;
+            margin: 9px 0 0;
+            text-align: center;
+         }
+         @media (max-width: 720px) {
+            .dpaas-promo .dp-hero {
+               width: calc(100% - 16px);
+               margin-top: 6px;
+            }
+            .dpaas-promo .dp-video-stage {
+               border-radius: 7px;
+            }
+            .dpaas-promo .dp-play-overlay {
+               min-width: 0;
+               font-size: 11px;
+               gap: 6px;
+               padding: 9px 14px;
+               border-radius: 9px;
+            }
+            .dpaas-promo .dp-play-symbol {
+               border-top-width: 9px;
+               border-bottom-width: 9px;
+               border-left-width: 14px;
+               margin-left: 4px;
+            }
+            .dpaas-promo .dp-player-controls {
+               gap: 7px;
+               margin-top: 12px;
+            }
+            .dpaas-promo .dp-nav-button {
+               min-height: 33px;
+               padding: 4px 10px;
+               font-size: 12px;
+            }
+            .dpaas-promo .dp-nav-button span {
+               display: none;
+            }
+            .dpaas-promo .dp-slide-counter {
+               font-size: 10px;
+            }
+            .dpaas-promo .dp-replay-button {
+               min-height: 33px;
+               width: 34px;
+               font-size: 20px;
+            }
+            .dpaas-promo .dp-contact-link {
+               padding: 6px 12px;
+               font-size: 11px;
+            }
+            .dpaas-promo .dp-mobile-caption {
+               display: block;
+               margin-top: 12px;
+               border: 1px solid var(--control-outline);
+               border-radius: 8px;
+               background: var(--control-surface);
+               padding: 11px 13px;
+               font-size: 13px;
+               line-height: 1.5;
+               color: var(--page-ink);
+            }
+            .dpaas-promo .dp-mobile-caption strong {
+               display: block;
+               margin-bottom: 4px;
+               font-size: 12px;
+            }
+            .dpaas-promo .dp-mobile-caption p {
+               margin: 0;
+            }
+            .dpaas-promo .dp-player-hint {
+               font-size: 11px;
+               max-width: 95%;
+               margin-inline: auto;
+            }
+         }
+         @media (prefers-reduced-motion: reduce) {
+            .dpaas-promo *,
+            .dpaas-promo *::before,
+            .dpaas-promo *::after {
+               transition-duration: 0s !important;
+            }
+         }
+      </style>
+      <div class="dpaas-promo">
+         <section
+            class="dp-hero"
+            data-video="dpaas-intro"
+            aria-labelledby="dpaas-promo-title"
+         >
+            <h2 class="dp-visually-hidden" id="dpaas-promo-title">
+               KI nutzen, ohne eigene KI-Infrastruktur: Wir übernehmen das für
+               Sie.
+            </h2>
+            <div class="dp-video-stage" data-role="stage">
+               <canvas
+                  class="dp-video-canvas"
+                  data-role="canvas"
+                  tabindex="0"
+                  aria-label="Achtteilige Präsentation über lokale Datenverarbeitung. Klick oder Leertaste zum Pausieren und Fortsetzen."
+               ></canvas>
+               <button
+                  class="dp-play-overlay"
+                  data-role="play-overlay"
+                  type="button"
+                  aria-label="Video starten"
+               >
+                  <span class="dp-play-symbol" aria-hidden="true"></span>
+                  <span data-role="play-label">Video starten</span>
+               </button>
+               <a
+                  class="dp-contact-link"
+                  data-role="contact"
+                  href="https://www.rigel-computer.com/kontakt"
+                  rel="noopener noreferrer"
+                  hidden
+                  >Kontakt aufnehmen <span aria-hidden="true">↗</span></a
+               >
+            </div>
+            <nav class="dp-player-controls" aria-label="Videosteuerung">
+               <button
+                  class="dp-nav-button"
+                  data-role="prev"
+                  type="button"
+                  aria-label="Vorheriger Slide"
+                  title="Vorheriger Slide"
+               >
+                  ‹ <span>Zurück</span>
+               </button>
+               <div
+                  class="dp-timeline"
+                  data-role="timeline"
+                  role="group"
+                  aria-label="Slides auswählen"
+               ></div>
+               <span
+                  class="dp-slide-counter"
+                  data-role="counter"
+                  aria-live="polite"
+                  >01 / 08</span
+               >
+               <button
+                  class="dp-nav-button"
+                  data-role="next"
+                  type="button"
+                  aria-label="Nächster Slide"
+                  title="Nächster Slide"
+               >
+                  <span>Weiter</span> ›
+               </button>
+               <button
+                  class="dp-replay-button"
+                  data-role="replay"
+                  type="button"
+                  title="Von vorne ansehen"
+                  aria-label="Von vorne ansehen"
+               >
+                  ↻
+               </button>
+            </nav>
+            <div
+               class="dp-mobile-caption"
+               data-role="caption"
+               aria-live="polite"
+            ></div>
+            <p class="dp-player-hint">
+               Klick ins Bild oder Leertaste: Pause / Fortsetzen. Kein
+               automatischer Neustart beim erneuten Besuch.
+            </p>
+         </section>
+         <section
+            class="dp-visually-hidden"
+            data-transcript-for="dpaas-intro"
+            aria-label="Textfassung der Präsentation"
+         >
+            <h2>Ihr Unternehmen und die KI</h2>
+            <p>
+               Alle reden von KI. Aber wie setzen Sie KI in Ihrem Unternehmen
+               ein? Ganz einfach: Wir übernehmen das für Sie.
+            </p>
+            <h2>Die Wortkugel</h2>
+            <p>
+               Zettelwirtschaft, Zahlensalat, Abends noch Büro, unterschiedliche
+               Lieferantenformate, Listen und Exporte. Wir übernehmen das für
+               Sie. Lokal. Souverän.
+            </p>
+            <h2>Was Sie nicht brauchen</h2>
+            <p>
+               Keine eigene Hardware. Keine zusätzlichen Mitarbeiter. Keine
+               Schulungen. Keine Einarbeitung. Keine KI-Kenntnisse.
+            </p>
+            <h2>KI nutzen, Risiken minimieren</h2>
+            <p>
+               Sensible Daten landen nicht bei KI-Konzernen. Keine
+               Drittanbieter, keine neuen Tools, keine Cloud. Auch wenn die
+               „KI-Blase“ platzt: Unser lokales Setup läuft weiter!
+            </p>
+            <h2>Unsere Lösung</h2>
+            <p>
+               Ihre Daten. Unsere lokale, KI-basierte Infrastruktur.
+               Verarbeitung mit klaren Regeln, datenschutzkonform,
+               reproduzierbar. Deterministisch!
+            </p>
+            <h2>Zeit zurückgewinnen</h2>
+            <p>Weniger Verwaltungsroutine, mehr Zeit für das Wesentliche.</p>
+            <h2>Was Sie bekommen</h2>
+            <p>
+               In Ihren Zahlen, Listen und Unterlagen steckt ungenutztes
+               Potenzial. Wir machen es für Sie nutzbar.
+            </p>
+            <h2>Kontakt</h2>
+            <p>
+               Sie haben die Daten. Wir liefern die Ergebnisse. Data Processing
+               as a Service.
+            </p>
+         </section>
+      </div>
+      <script>
+         (() => {
+            "use strict";
+            const CONFIG = {
+               videoId: "dpaas-intro",
+               storeKey: "app_interaction_seen",
+               contactUrl: "https://www.rigel-computer.com/kontakt",
+               slides: [
+                  { title: "Ihr Unternehmen und die KI", duration: 10.4 },
+                  { title: "Die Wortkugel", duration: 14.8 },
+                  { title: "Was Sie nicht brauchen", duration: 8.04 },
+                  { title: "KI nutzen, Risiken minimieren", duration: 7.7 },
+                  { title: "Unsere Lösung", duration: 7.5 },
+                  { title: "Zeit zurückgewinnen", duration: 6.6 },
+                  { title: "Was Sie bekommen", duration: 7.0 },
+                  { title: "Finale / Kontakt", duration: Infinity },
+               ],
+            };
+            const VW = 1600,
+               VH = 900,
+               CX = 800,
+               CY = 450;
+            const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+            const lerp = (a, b, t) => a + (b - a) * t;
+            const eOut = (t) => 1 - (1 - t) ** 3;
+            const eInOut = (t) =>
+               t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+            const ViewStateManager = (() => {
+               const STORE_KEY = CONFIG.storeKey;
+               const state = { storageOk: true, seen: false };
+               try {
+                  state.seen = localStorage.getItem(STORE_KEY) === "1";
+               } catch (e) {
+                  console.warn(
+                     "LocalStorage ist nicht verfügbar. Fallback auf Session-Modus.",
+                  );
+                  state.storageOk = false;
+               }
+               const markAsSeen = () => {
+                  if (state.seen) return;
+                  state.seen = true;
+                  if (state.storageOk) {
+                     try {
+                        localStorage.setItem(STORE_KEY, "1");
+                     } catch (e) {
+                        console.warn(
+                           "Fehler beim Speichern im LocalStorage:",
+                           e,
+                        );
+                        state.storageOk = false;
+                     }
+                  }
+               };
+               const canAutostart = (prefersReducedMotion = false) =>
+                  !prefersReducedMotion && state.storageOk && !state.seen;
+               const reset = () => {
+                  try {
+                     localStorage.removeItem(STORE_KEY);
+                     state.seen = false;
+                  } catch (e) {
+                     console.warn("Reset fehlgeschlagen:", e);
+                  }
+               };
+               return {
+                  markAsSeen,
+                  canAutostart,
+                  reset,
+                  isSeen: () => state.seen,
+               };
+            })();
+            window.VideoStates = window.VideoStates || {};
+            window.VideoStates[CONFIG.videoId] = ViewStateManager;
+            if (!window.ViewStateManager)
+               window.ViewStateManager = ViewStateManager;
+            const root = document.querySelector(
+               `[data-video="${CONFIG.videoId}"]`,
+            );
+            if (!root) {
+               console.warn(
+                  `Video-Container data-video="${CONFIG.videoId}" fehlt.`,
+               );
+               return;
+            }
+            const $ = (role) => root.querySelector(`[data-role="${role}"]`);
+            const canvas = $("canvas");
+            const ctx = canvas.getContext("2d", { alpha: false });
+            const stage = $("stage");
+            const playOverlay = $("play-overlay");
+            const playLabel = $("play-label");
+            const contactLink = $("contact");
+            const previousButton = $("prev");
+            const nextButton = $("next");
+            const replayButton = $("replay");
+            const slideCounter = $("counter");
+            const timeline = $("timeline");
+            const mobileCaption = $("caption");
+            const transcript = [
+               ...document.querySelectorAll(
+                  `[data-transcript-for="${CONFIG.videoId}"] p`,
+               ),
+            ];
+            let lastCaption = -1;
+            // „Bewegung reduzieren“ entscheidet nur über das WIE (ruhige Diashow), nicht über das OB (Autostart)
+            const reducedMotion = window.matchMedia(
+               "(prefers-reduced-motion: reduce)",
+            ).matches;
+            contactLink.href = CONFIG.contactUrl;
+            const css = getComputedStyle(root);
+            const color = (key) =>
+               css.getPropertyValue(`--video-${key}`).trim();
+            const C = {
+               light: color("bg-light"),
+               dark: color("bg-dark"),
+               ink: color("ink-dark"),
+               white: color("ink-light"),
+               mutedLight: color("muted-light"),
+               mutedDark: color("muted-dark"),
+               gold: color("gold"),
+               goldInk: color("gold-ink"),
+               steel: color("steel"),
+               sage: color("sage"),
+               panel: color("panel"),
+               frame: [
+                  "frame-1",
+                  "frame-2",
+                  "frame-3",
+                  "frame-4",
+                  "gold-ink",
+               ].map(color),
+            };
+            const toRgba = (hex, a) => {
+               const c = hex.replace("#", "");
+               const n = parseInt(
+                  c.length === 3
+                     ? c
+                          .split("")
+                          .map((x) => x + x)
+                          .join("")
+                     : c,
+                  16,
+               );
+               return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+            };
+            const fontFamily =
+               css.getPropertyValue("--font").trim() || "sans-serif";
+            const font = (size, weight = 500) =>
+               `${weight} ${size}px ${fontFamily}`;
+            const canvasText = (
+               str,
+               x,
+               y,
+               size,
+               weight,
+               fill,
+               align = "center",
+               opacity = 1,
+            ) => {
+               ctx.save();
+               ctx.globalAlpha *= opacity;
+               ctx.fillStyle = fill;
+               ctx.font = font(size, weight);
+               ctx.textAlign = align;
+               ctx.textBaseline = "middle";
+               ctx.fillText(str, x, y);
+               ctx.restore();
+            };
+            const richText = (parts, cx, y, size, baseColor, weight = 500) => {
+               ctx.save();
+               let total = 0;
+               for (const p of parts) {
+                  ctx.font = font(size, p.bold ? 600 : weight);
+                  total += ctx.measureText(p.text).width;
+               }
+               let x = cx - total / 2;
+               for (const p of parts) {
+                  ctx.font = font(size, p.bold ? 600 : weight);
+                  ctx.textAlign = "left";
+                  ctx.textBaseline = "middle";
+                  ctx.fillStyle = p.color || baseColor;
+                  ctx.fillText(p.text, x, y);
+                  x += ctx.measureText(p.text).width;
+               }
+               ctx.restore();
+            };
+            const line = (x1, y1, x2, y2, stroke, width = 2, opacity = 1) => {
+               ctx.save();
+               ctx.globalAlpha *= opacity;
+               ctx.beginPath();
+               ctx.moveTo(x1, y1);
+               ctx.lineTo(x2, y2);
+               ctx.strokeStyle = stroke;
+               ctx.lineWidth = width;
+               ctx.stroke();
+               ctx.restore();
+            };
+            const rounded = (
+               x,
+               y,
+               w,
+               h,
+               r,
+               fill,
+               opacity = 1,
+               stroke = null,
+            ) => {
+               ctx.save();
+               ctx.globalAlpha *= opacity;
+               ctx.beginPath();
+               ctx.roundRect(x, y, w, h, r);
+               if (fill) {
+                  ctx.fillStyle = fill;
+                  ctx.fill();
+               }
+               if (stroke) {
+                  ctx.strokeStyle = stroke;
+                  ctx.lineWidth = 2;
+                  ctx.stroke();
+               }
+               ctx.restore();
+            };
+            const circle = (
+               x,
+               y,
+               r,
+               fill,
+               opacity = 1,
+               stroke = null,
+               lw = 2,
+            ) => {
+               ctx.save();
+               ctx.globalAlpha *= opacity;
+               ctx.beginPath();
+               ctx.arc(x, y, r, 0, Math.PI * 2);
+               if (fill) {
+                  ctx.fillStyle = fill;
+                  ctx.fill();
+               }
+               if (stroke) {
+                  ctx.strokeStyle = stroke;
+                  ctx.lineWidth = lw;
+                  ctx.stroke();
+               }
+               ctx.restore();
+            };
+            const goldGlow = () => {
+               const glow = ctx.createRadialGradient(CX, 360, 20, CX, 360, 560);
+               glow.addColorStop(0, toRgba(C.gold, 0.2));
+               glow.addColorStop(1, toRgba(C.gold, 0));
+               ctx.fillStyle = glow;
+               ctx.fillRect(0, 0, VW, VH);
+            };
+            const drawBackground = (fill, dots = false, time = 0) => {
+               ctx.fillStyle = fill;
+               ctx.fillRect(0, 0, VW, VH);
+               if (!dots) return;
+               goldGlow();
+               const g = ctx.createRadialGradient(CX, CY, 40, CX, CY, 780);
+               g.addColorStop(0, "rgba(255,255,255,.046)");
+               g.addColorStop(1, "rgba(255,255,255,0)");
+               ctx.fillStyle = g;
+               ctx.fillRect(0, 0, VW, VH);
+               ctx.save();
+               ctx.fillStyle = C.white;
+               for (let x = 20; x < VW; x += 40)
+                  for (let y = 20; y < VH; y += 40) {
+                     ctx.globalAlpha =
+                        0.038 + 0.018 * Math.sin((x + y) * 0.007 + time * 0.24);
+                     ctx.fillRect(x, y, 1.6, 1.6);
+                  }
+               ctx.restore();
+            };
+            function kicker(str, dark = false) {
+               const y = 90,
+                  size = 38,
+                  col = dark ? C.gold : C.goldInk;
+               const gap = 34,
+                  len = 170;
+               ctx.save();
+               ctx.font = font(size, 700);
+               ctx.letterSpacing = "0.16em";
+               const w = ctx.measureText(str).width;
+               const shift = size * 0.08;
+               const l = CX - w / 2 - gap + shift,
+                  r = CX + w / 2 + gap - shift;
+               let g = ctx.createLinearGradient(l - len, 0, l, 0);
+               g.addColorStop(0, toRgba(col, 0));
+               g.addColorStop(1, col);
+               ctx.fillStyle = g;
+               ctx.fillRect(l - len, y - 1.5, len, 3);
+               g = ctx.createLinearGradient(r, 0, r + len, 0);
+               g.addColorStop(0, col);
+               g.addColorStop(1, toRgba(col, 0));
+               ctx.fillStyle = g;
+               ctx.fillRect(r, y - 1.5, len, 3);
+               for (const x of [l, r]) {
+                  ctx.save();
+                  ctx.translate(x, y);
+                  ctx.rotate(Math.PI / 4);
+                  ctx.fillStyle = col;
+                  ctx.fillRect(-6, -6, 12, 12);
+                  ctx.restore();
+               }
+               canvasText(str, CX + shift, y + 1, size, 700, col);
+               ctx.restore();
+            }
+            const metalFrame = (x, y, w, h, r, inset, opacity = 1) => {
+               const g = ctx.createLinearGradient(x, y, x + w, y + h);
+               C.frame.forEach((c, i) =>
+                  g.addColorStop(i / (C.frame.length - 1), c),
+               );
+               ctx.save();
+               ctx.globalAlpha *= opacity;
+               ctx.strokeStyle = g;
+               ctx.lineWidth = 4;
+               ctx.beginPath();
+               ctx.roundRect(x, y, w, h, r);
+               ctx.stroke();
+               ctx.globalAlpha *= 0.55;
+               ctx.lineWidth = 1.5;
+               ctx.beginPath();
+               ctx.roundRect(
+                  x + inset,
+                  y + inset,
+                  w - 2 * inset,
+                  h - 2 * inset,
+                  r - 6,
+               );
+               ctx.stroke();
+               ctx.restore();
+            };
+            const curtain = (t, from, duration, max = 1) =>
+               eOut(clamp((t - from) / duration)) * max;
+            const firmImage = new Image();
+            let firmReady = false;
+            firmImage.onload = () => {
+               firmReady = true;
+               if (!isPlaying) draw();
+            };
+            firmImage.onerror = () => {
+               console.warn("Hintergrundbild fehlt: firmenwelten_dpaas.jpg");
+            };
+            firmImage.src = "firmenwelten_dpaas.jpg";
+            function coverImage(im, alpha = 1) {
+               if (!firmReady) return;
+               const r = Math.max(VW / im.width, VH / im.height);
+               const dw = im.width * r,
+                  dh = im.height * r;
+               ctx.save();
+               ctx.globalAlpha *= alpha;
+               ctx.drawImage(im, (VW - dw) / 2, (VH - dh) / 2, dw, dh);
+               ctx.restore();
+            }
+            function slideCompany(t) {
+               drawBackground(C.light);
+               const fade = eInOut(clamp((t - 2.2) / 2.3));
+               coverImage(firmImage, lerp(1, 0.14, fade));
+               if (!firmReady) drawBinaryTiles(530, 450, 0.7, C.steel, 24);
+               const appear = curtain(t, 3.55, 0.8);
+               canvasText(
+                  "Alle reden von KI.",
+                  CX,
+                  235,
+                  84,
+                  500,
+                  C.ink,
+                  "center",
+                  appear,
+               );
+               canvasText(
+                  "Aber wie setzen Sie KI",
+                  CX,
+                  330,
+                  79,
+                  600,
+                  C.ink,
+                  "center",
+                  appear,
+               );
+               canvasText(
+                  "in Ihrem Unternehmen ein?",
+                  CX,
+                  418,
+                  79,
+                  600,
+                  C.ink,
+                  "center",
+                  appear,
+               );
+               const claim = curtain(t, 6.1, 0.7);
+               ctx.save();
+               ctx.shadowColor = "rgba(0,0,0,.35)";
+               ctx.shadowBlur = 24;
+               ctx.shadowOffsetY = 8;
+               rounded(140, 554, 1320, 114, 18, C.dark, claim);
+               ctx.restore();
+               metalFrame(140, 554, 1320, 114, 18, 10, claim);
+               ctx.save();
+               ctx.globalAlpha *= claim;
+               richText(
+                  [
+                     { text: "Ganz einfach: " },
+                     {
+                        text: "Wir übernehmen das für Sie.",
+                        color: C.gold,
+                        bold: true,
+                     },
+                  ],
+                  CX,
+                  611,
+                  60,
+                  C.white,
+                  500,
+               );
+               ctx.restore();
+            }
+            const WORDS = [
+               "Zettelwirtschaft",
+               "Zahlensalat",
+               "Abends noch Büro",
+               "Jeder Lieferant schickt was anderes",
+               "Wo ist die aktuelle Liste?",
+               "Abtippen. Schon wieder.",
+               "Was steht in diesem Export?",
+               "Der Steuerberater wartet",
+            ];
+            const T = {
+               SORT: 4.8,
+               SORT_D: 1.2,
+               SCAN: 6.5,
+               SCAN_D: 1.5,
+               OUT: 8.2,
+               CLAIM: 8.6,
+               FADE: 13.85,
+               END: 14.8,
+            };
+            const RX = 330,
+               RY = 270,
+               BASE = 46,
+               DEPTH_MIN = 0.82,
+               DEPTH_MAX = 1.06;
+            const LIST_SIZE = 50,
+               ROW = 80,
+               LIST_Y0 = CY - 3.5 * ROW,
+               DONE_ALPHA = 0.3;
+            let words = [],
+               listWidth = 0,
+               listX = 0;
+            let mouse = null,
+               vx = 0.1,
+               vy = 0.3;
+            function resetWords() {
+               words = WORDS.map((t, i) => ({ t, i }));
+               const order = [0, 3, 6, 1, 4, 7, 2, 5];
+               const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+               order.forEach((wi, i) => {
+                  const y = 1 - ((i + 0.5) / order.length) * 2;
+                  const r = Math.sqrt(1 - y * y),
+                     phi = i * goldenAngle;
+                  words[wi].p = {
+                     x: Math.cos(phi) * r,
+                     y,
+                     z: Math.sin(phi) * r,
+                  };
+               });
+               ctx.save();
+               ctx.font = font(LIST_SIZE, 500);
+               words.forEach((w) => {
+                  w.twL = ctx.measureText(w.t).width;
+               });
+               listWidth = Math.max(...words.map((w) => w.twL));
+               listX = (VW - listWidth) / 2 + 30;
+               ctx.restore();
+               vx = 0.1;
+               vy = 0.3;
+            }
+            function rotate(p, ax, ay) {
+               const cy = Math.cos(ay),
+                  sy = Math.sin(ay);
+               const x1 = p.x * cy + p.z * sy,
+                  z1 = -p.x * sy + p.z * cy;
+               const cx = Math.cos(ax),
+                  sx = Math.sin(ax);
+               const y2 = p.y * cx - z1 * sx,
+                  z2 = p.y * sx + z1 * cx;
+               p.x = x1;
+               p.y = y2;
+               p.z = z2;
+            }
+            const scanTop = LIST_Y0 - ROW / 2,
+               scanBottom = LIST_Y0 + 7.5 * ROW;
+            const scanY = (t) =>
+               lerp(
+                  scanTop,
+                  scanBottom,
+                  eInOut(clamp((t - T.SCAN) / T.SCAN_D)),
+               );
+            function drawScanner(t) {
+               const p = (t - T.SCAN) / T.SCAN_D;
+               if (p <= 0 || p >= 1.25) return;
+               const vis = clamp(p / 0.08) * (1 - clamp((p - 1) / 0.25));
+               const y = scanY(t),
+                  x0 = listX - 80,
+                  x1 = listX + listWidth + 30;
+               ctx.save();
+               const g = ctx.createLinearGradient(0, y - 90, 0, y);
+               g.addColorStop(0, toRgba(C.gold, 0));
+               g.addColorStop(1, toRgba(C.gold, 0.16));
+               ctx.globalAlpha *= vis;
+               ctx.fillStyle = g;
+               ctx.fillRect(x0, y - 90, x1 - x0, 90);
+               ctx.shadowColor = C.gold;
+               ctx.shadowBlur = 18;
+               ctx.strokeStyle = C.gold;
+               ctx.lineWidth = 3;
+               ctx.beginPath();
+               ctx.moveTo(x0, y);
+               ctx.lineTo(x1, y);
+               ctx.stroke();
+               ctx.shadowBlur = 0;
+               ctx.fillStyle = C.gold;
+               ctx.fillRect(x0 - 3, y - 9, 3, 18);
+               ctx.fillRect(x1, y - 9, 3, 18);
+               ctx.restore();
+            }
+            function drawWord(w, t) {
+               const alpha0 = eOut(clamp((t - w.i * 0.22) / 0.8));
+               if (alpha0 <= 0) return;
+               const q = eInOut(clamp((t - T.SORT - w.i * 0.07) / T.SORT_D));
+               const out = eInOut(clamp((t - T.OUT - w.i * 0.03) / 0.6));
+               const p = w.p,
+                  z = (p.z + 1) / 2;
+               const size = lerp(
+                  BASE * lerp(DEPTH_MIN, DEPTH_MAX, z),
+                  LIST_SIZE,
+                  q,
+               );
+               const ly = LIST_Y0 + w.i * ROW;
+               const x = lerp(CX + p.x * RX, listX + w.twL / 2, q);
+               const y = lerp(CY + p.y * RY, ly, q) - 24 * out;
+               const done =
+                  t > T.SCAN
+                     ? eOut(clamp((scanY(t) - (ly - ROW * 0.35)) / (ROW * 0.7)))
+                     : 0;
+               const alpha =
+                  lerp(lerp(0.18, 1, z), 1, q) *
+                  alpha0 *
+                  (1 - out) *
+                  lerp(1, DONE_ALPHA, done);
+               const scale = lerp(0.7, 1, alpha0);
+               ctx.save();
+               ctx.translate(x, y);
+               ctx.scale(scale, scale);
+               ctx.globalAlpha *= alpha;
+               ctx.font = font(size, 500);
+               ctx.fillStyle = C.white;
+               ctx.textAlign = "center";
+               ctx.textBaseline = "middle";
+               ctx.fillText(w.t, 0, 0);
+               ctx.restore();
+               const progress = clamp(
+                  (t - T.SORT - w.i * 0.07 - T.SORT_D + 0.15) / 0.4,
+               );
+               if (progress > 0 && out < 1) {
+                  const yline = ly + ROW / 2 - 24 * out;
+                  line(
+                     listX - 80,
+                     yline,
+                     lerp(listX - 80, listX + listWidth + 30, eOut(progress)),
+                     yline,
+                     C.white,
+                     1,
+                     0.14 * (1 - out),
+                  );
+               }
+            }
+            function drawCloudClaim(t) {
+               const a = eOut(clamp((t - T.CLAIM) / 0.8));
+               if (a <= 0) return;
+               const fade = 1 - eInOut(clamp((t - T.FADE) / (T.END - T.FADE)));
+               canvasText(
+                  "Wir übernehmen das für Sie.",
+                  CX,
+                  410 + 24 * (1 - a),
+                  84,
+                  600,
+                  C.white,
+                  "center",
+                  a * fade,
+               );
+               const a2 = eOut(clamp((t - T.CLAIM - 0.5) / 0.8));
+               canvasText(
+                  "Lokal. Souverän.",
+                  CX,
+                  515 + 16 * (1 - a2),
+                  48,
+                  400,
+                  C.gold,
+                  "center",
+                  a2 * fade,
+               );
+               const a3 = eInOut(clamp((t - T.CLAIM - 1.1) / 0.6));
+               if (a3 > 0)
+                  line(CX - 80 * a3, 580, CX + 80 * a3, 580, C.gold, 3, fade);
+            }
+            function slideCloud(t, dt, updateMotion) {
+               drawBackground(C.dark, true, t);
+               if (!words.length) resetWords();
+               if (updateMotion && !reducedMotion) {
+                  const tx = mouse ? (-(mouse.y - CY) / VH) * 1.6 : 0.1;
+                  const ty = mouse ? ((mouse.x - CX) / VW) * 2.2 : 0.3;
+                  vx += (tx - vx) * Math.min(1, dt * 2.5);
+                  vy += (ty - vy) * Math.min(1, dt * 2.5);
+                  const freeze = 1 - eInOut(clamp((t - T.SORT) / T.SORT_D));
+                  words.forEach((w) =>
+                     rotate(w.p, vx * dt * freeze, vy * dt * freeze),
+                  );
+               }
+               words
+                  .slice()
+                  .sort((a, b) => a.p.z - b.p.z)
+                  .forEach((w) => drawWord(w, t));
+               drawScanner(t);
+               drawCloudClaim(t);
+               const bgTransition = eInOut(
+                  clamp((t - T.FADE) / (T.END - T.FADE)),
+               );
+               if (bgTransition > 0) {
+                  ctx.save();
+                  ctx.globalAlpha *= bgTransition;
+                  ctx.fillStyle = C.light;
+                  ctx.fillRect(0, 0, VW, VH);
+                  ctx.restore();
+               }
+            }
+            function drawBinaryTiles(
+               cx,
+               cy,
+               alpha = 1,
+               fill = C.gold,
+               count = 18,
+               time = 0,
+            ) {
+               ctx.save();
+               ctx.globalAlpha *= alpha;
+               for (let i = 0; i < count; i++) {
+                  const x =
+                     cx + Math.sin(i * 2.41 + time * 0.2) * (100 + i * 10);
+                  const y = cy + Math.cos(i * 1.63 + time * 0.2) * (60 + i * 6);
+                  rounded(
+                     x - 15,
+                     y - 15,
+                     30,
+                     30,
+                     5,
+                     fill,
+                     0.18 + 0.12 * (i % 3),
+                  );
+                  canvasText(
+                     i % 3 ? "0" : "1",
+                     x,
+                     y + 1,
+                     19,
+                     600,
+                     fill,
+                     "center",
+                     0.9,
+                  );
+               }
+               ctx.restore();
+            }
+            function iconServer(x, y, s, stroke) {
+               for (let k = 0; k < 3; k++) {
+                  rounded(
+                     x - 45 * s,
+                     y - 55 * s + 43 * k * s,
+                     90 * s,
+                     33 * s,
+                     7 * s,
+                     null,
+                     1,
+                     stroke,
+                  );
+                  circle(x - 23 * s, y - 39 * s + 43 * k * s, 3 * s, stroke);
+                  line(
+                     x - 10 * s,
+                     y - 39 * s + 43 * k * s,
+                     x + 24 * s,
+                     y - 39 * s + 43 * k * s,
+                     stroke,
+                     2 * s,
+                  );
+               }
+            }
+            function iconPeople(x, y, s, stroke) {
+               circle(x - 24 * s, y - 28 * s, 17 * s, null, 1, stroke, 4 * s);
+               circle(x + 24 * s, y - 28 * s, 17 * s, null, 1, stroke, 4 * s);
+               ctx.save();
+               ctx.strokeStyle = stroke;
+               ctx.lineWidth = 4 * s;
+               ctx.lineCap = "round";
+               ctx.beginPath();
+               ctx.arc(x - 24 * s, y + 37 * s, 32 * s, 3.5, 6.0);
+               ctx.arc(x + 24 * s, y + 37 * s, 32 * s, 3.4, 6.0);
+               ctx.stroke();
+               ctx.restore();
+            }
+            function iconBook(x, y, s, stroke) {
+               ctx.save();
+               ctx.strokeStyle = stroke;
+               ctx.lineWidth = 3 * s;
+               ctx.strokeRect(x - 61 * s, y - 52 * s, 55 * s, 105 * s);
+               ctx.strokeRect(x + 6 * s, y - 52 * s, 55 * s, 105 * s);
+               ctx.beginPath();
+               ctx.moveTo(x, y - 45 * s);
+               ctx.lineTo(x, y + 55 * s);
+               ctx.stroke();
+               ctx.restore();
+            }
+            function iconBrain(x, y, s, stroke) {
+               circle(x, y - 16 * s, 47 * s, null, 1, stroke, 4 * s);
+               line(
+                  x - 30 * s,
+                  y + 26 * s,
+                  x - 15 * s,
+                  y + 57 * s,
+                  stroke,
+                  4 * s,
+               );
+               line(
+                  x + 30 * s,
+                  y + 26 * s,
+                  x + 15 * s,
+                  y + 57 * s,
+                  stroke,
+                  4 * s,
+               );
+               line(
+                  x - 15 * s,
+                  y + 57 * s,
+                  x + 15 * s,
+                  y + 57 * s,
+                  stroke,
+                  4 * s,
+               );
+               for (let i = -1; i <= 1; i++)
+                  line(
+                     x - 20 * s,
+                     y + i * 18 * s - 15 * s,
+                     x + 20 * s,
+                     y + i * 18 * s - 15 * s,
+                     stroke,
+                     2 * s,
+                     0.5,
+                  );
+            }
+            function iconDocument(x, y, w, h, colorFill, ink, t = 0) {
+               rounded(x, y, w, h, 8, colorFill, 1, ink);
+               line(x + 15, y + 28, x + w - 15, y + 28, ink, 3, 0.7);
+               for (let i = 0; i < 3; i++)
+                  line(
+                     x + 15,
+                     y + 48 + i * 19,
+                     x + w - 15 - (i % 2) * 18,
+                     y + 48 + i * 19,
+                     ink,
+                     2,
+                     0.48,
+                  );
+            }
+            function slideNoSetup(t) {
+               drawBackground(C.light);
+               kicker("WAS SIE NICHT BRAUCHEN");
+               const a = curtain(t, 0.35, 0.9);
+               canvasText(
+                  "Keine eigene Hardware. Keine zusätzlichen Mitarbeiter.",
+                  CX,
+                  221,
+                  57,
+                  600,
+                  C.ink,
+                  "center",
+                  a,
+               );
+               canvasText(
+                  "Keine Schulungen. Keine Einarbeitung. Keine KI-Kenntnisse.",
+                  CX,
+                  322,
+                  48,
+                  500,
+                  C.ink,
+                  "center",
+                  a,
+               );
+               const icons = [iconServer, iconPeople, iconBook, iconBrain];
+               const labels = [
+                  "Hardware",
+                  "Personal",
+                  "Schulungen",
+                  "KI-Kenntnisse",
+               ];
+               const ys = 472;
+               for (let i = 0; i < 4; i++) {
+                  const x = 165 + i * 335,
+                     p = curtain(t, 1 + i * 0.27, 0.7);
+                  rounded(x, ys, 265, 253, 18, C.panel, p);
+                  ctx.save();
+                  ctx.globalAlpha *= p;
+                  icons[i](x + 132, ys + 105, 1.0, C.steel);
+                  canvasText(labels[i], x + 132, ys + 207, 32, 500, C.ink);
+                  line(
+                     x + 42,
+                     ys + 180,
+                     x + 220,
+                     ys + 42,
+                     C.goldInk,
+                     7,
+                     curtain(t, 2.4 + i * 0.31, 0.45),
+                  );
+                  ctx.restore();
+               }
+            }
+            const graphNodes = Array.from({ length: 20 }, (_, i) => ({
+               x: 360 + Math.sin(i * 2.4) * (95 + (i % 4) * 47),
+               y: 458 + Math.cos(i * 1.93) * (90 + (i % 3) * 45),
+            }));
+            function slideRisks(t) {
+               drawBackground(C.dark, true, t);
+               kicker("KI NUTZEN, RISIKEN MINIMIEREN", true);
+               const straighten = eInOut(clamp((t - 2.5) / 1.9));
+               ctx.save();
+               for (let i = 0; i < graphNodes.length; i++) {
+                  const a = graphNodes[i],
+                     b = graphNodes[(i * 7 + 3) % graphNodes.length];
+                  line(a.x, a.y, b.x, b.y, C.steel, 2, (1 - straighten) * 0.35);
+               }
+               graphNodes.forEach((n, i) =>
+                  circle(
+                     n.x,
+                     n.y,
+                     7 + (i % 3) * 3,
+                     C.gold,
+                     (1 - straighten) * 0.7,
+                  ),
+               );
+               ctx.restore();
+               const a = curtain(t, 3.15, 1.0);
+               for (let i = 0; i < 4; i++) {
+                  const x = 150 + i * 125;
+                  rounded(x, 445, 83, 73, 10, C.steel, a * 0.19, C.gold);
+                  canvasText(
+                     i % 2 ? "0" : "1",
+                     x + 41,
+                     481,
+                     39,
+                     600,
+                     C.white,
+                     "center",
+                     a,
+                  );
+                  if (i < 3) line(x + 83, 482, x + 125, 482, C.gold, 3, a);
+               }
+               const p = curtain(t, 0.55, 0.8);
+               const x = 810;
+               line(x - 35, 202, x - 35, 741, C.gold, 4, p);
+               canvasText(
+                  "Sensible Daten landen nicht",
+                  x,
+                  254,
+                  44,
+                  500,
+                  C.white,
+                  "left",
+                  p,
+               );
+               canvasText(
+                  "bei KI-Konzernen.",
+                  x,
+                  311,
+                  44,
+                  600,
+                  C.white,
+                  "left",
+                  p,
+               );
+               const p2 = curtain(t, 2.0, 0.8);
+               canvasText(
+                  "Keine Drittanbieter, keine neuen",
+                  x,
+                  430,
+                  42,
+                  500,
+                  C.white,
+                  "left",
+                  p2,
+               );
+               canvasText(
+                  "Tools, keine Cloud.",
+                  x,
+                  486,
+                  42,
+                  600,
+                  C.white,
+                  "left",
+                  p2,
+               );
+               const p3 = curtain(t, 4.0, 0.8);
+               canvasText(
+                  "Auch wenn die „KI-Blase“ platzt:",
+                  x,
+                  612,
+                  41,
+                  500,
+                  C.white,
+                  "left",
+                  p3,
+               );
+               canvasText(
+                  "Unser lokales Setup läuft weiter!",
+                  x,
+                  671,
+                  41,
+                  600,
+                  C.gold,
+                  "left",
+                  p3,
+               );
+            }
+            function slideSolution(t) {
+               drawBackground(C.dark, true, t);
+               kicker("UNSERE LÖSUNG", true);
+               canvasText(
+                  "Ihre Daten.",
+                  CX,
+                  180,
+                  77,
+                  500,
+                  C.white,
+                  "center",
+                  curtain(t, 0.25, 0.6),
+               );
+               canvasText(
+                  "Unsere lokale, KI-basierte Infrastruktur.",
+                  CX,
+                  275,
+                  72,
+                  600,
+                  C.white,
+                  "center",
+                  curtain(t, 0.6, 0.7),
+               );
+               canvasText(
+                  "Verarbeitung mit klaren Regeln,",
+                  CX,
+                  375,
+                  47,
+                  400,
+                  C.mutedDark,
+                  "center",
+                  curtain(t, 1.3, 0.7),
+               );
+               canvasText(
+                  "datenschutzkonform, reproduzierbar.",
+                  CX,
+                  433,
+                  47,
+                  500,
+                  C.mutedDark,
+                  "center",
+                  curtain(t, 1.3, 0.7),
+               );
+               const a = curtain(t, 2.0, 1.2);
+               rounded(270, 507, 1060, 193, 22, C.steel, 0.13 * a, C.steel);
+               for (let i = 0; i < 7; i++) {
+                  const xp = 365 + i * 135;
+                  const p = curtain(t, 2.15 + i * 0.17, 0.45);
+                  rounded(
+                     xp,
+                     554,
+                     79,
+                     79,
+                     11,
+                     i < 3 ? C.steel : C.sage,
+                     0.14 * p,
+                     C.gold,
+                  );
+                  canvasText(
+                     i % 3 ? "0" : "1",
+                     xp + 39,
+                     593,
+                     41,
+                     600,
+                     C.white,
+                     "center",
+                     p,
+                  );
+                  if (i < 6) line(xp + 80, 594, xp + 135, 594, C.gold, 2.5, p);
+               }
+               const d = curtain(t, 4.25, 0.75);
+               line(640, 747, 960, 747, C.gold, 3, d);
+               canvasText(
+                  "Deterministisch!",
+                  CX,
+                  809,
+                  67,
+                  600,
+                  C.gold,
+                  "center",
+                  d,
+               );
+            }
+            function slideTime(t) {
+               drawBackground(C.light);
+               kicker("ZEIT ZURÜCKGEWINNEN");
+               const p = eInOut(clamp((t - 1.0) / 4.2));
+               const amount = Math.round(lerp(11, 3, p));
+               rounded(168, 595, 430, 19, 8, C.steel, 0.5);
+               for (let i = 0; i < amount; i++) {
+                  const dx = (i % 2) * 13,
+                     y = 552 - i * 23;
+                  rounded(
+                     233 + dx,
+                     y,
+                     300,
+                     22,
+                     3,
+                     i % 2 ? C.panel : C.white,
+                     1,
+                     C.steel,
+                  );
+                  line(268 + dx, y + 10, 448 + dx, y + 10, C.steel, 2, 0.22);
+               }
+               for (let i = 0; i < 10; i++) {
+                  const a = curtain(t, 0.8 + i * 0.23, 0.6) * (1 - p * 0.45);
+                  canvasText(
+                     i % 2 ? "0" : "1",
+                     665 + i * 22,
+                     355 + Math.sin(t + i) * 42,
+                     24,
+                     500,
+                     C.goldInk,
+                     "center",
+                     a * 0.6,
+                  );
+               }
+               const x = 1190,
+                  y = 441,
+                  r = lerp(127, 154, p);
+               circle(x, y, r, C.panel, 1, C.steel, 5);
+               ctx.save();
+               ctx.beginPath();
+               ctx.moveTo(x, y);
+               ctx.arc(
+                  x,
+                  y,
+                  r - 12,
+                  -Math.PI / 2,
+                  -Math.PI / 2 + 2 * Math.PI * lerp(0.16, 0.76, p),
+               );
+               ctx.closePath();
+               ctx.fillStyle = C.gold;
+               ctx.globalAlpha *= 0.75;
+               ctx.fill();
+               ctx.restore();
+               circle(x, y, 91, C.light);
+               circle(x, y, 9, C.ink);
+               const angle = -Math.PI / 2 + Math.PI * 1.25 * p;
+               line(
+                  x,
+                  y,
+                  x + Math.cos(angle) * 62,
+                  y + Math.sin(angle) * 62,
+                  C.ink,
+                  8,
+               );
+               line(
+                  x,
+                  y,
+                  x + Math.cos(angle - 1.6) * 41,
+                  y + Math.sin(angle - 1.6) * 41,
+                  C.ink,
+                  5,
+               );
+               const a = curtain(t, 1.8, 1.1);
+               ctx.save();
+               ctx.globalAlpha *= a;
+               richText(
+                  [
+                     { text: "Weniger " },
+                     { text: "Verwaltungsroutine,", bold: true },
+                  ],
+                  410,
+                  723,
+                  48,
+                  C.ink,
+               );
+               richText(
+                  [
+                     { text: "mehr " },
+                     { text: "Zeit", bold: true },
+                     { text: " für das Wesentliche." },
+                  ],
+                  1190,
+                  723,
+                  48,
+                  C.ink,
+               );
+               ctx.restore();
+            }
+            function slidePotential(t) {
+               drawBackground(C.light);
+               kicker("WAS SIE BEKOMMEN");
+               const a = curtain(t, 0.4, 0.9);
+               canvasText(
+                  "In Ihren Zahlen, Listen und Unterlagen steckt",
+                  CX,
+                  215,
+                  65,
+                  500,
+                  C.ink,
+                  "center",
+                  a,
+               );
+               canvasText(
+                  "ungenutztes Potenzial.",
+                  CX,
+                  301,
+                  80,
+                  600,
+                  C.goldInk,
+                  "center",
+                  a,
+               );
+               const p = eInOut(clamp((t - 1.6) / 3.5));
+               for (let i = 0; i < 8; i++) {
+                  const ix = 268 + (i % 4) * 110,
+                     iy = 430 + Math.floor(i / 4) * 110;
+                  const tx = 830 + (i % 4) * 115,
+                     ty = 430 + Math.floor(i / 4) * 100;
+                  const xx = lerp(ix, tx, p),
+                     yy = lerp(iy, ty, p);
+                  rounded(
+                     xx,
+                     yy,
+                     86,
+                     73,
+                     9,
+                     i % 2 ? C.panel : C.steel,
+                     lerp(0.56, 0.85, p),
+                     C.steel,
+                  );
+                  canvasText(
+                     i % 3 ? "0" : "1",
+                     xx + 43,
+                     yy + 37,
+                     40,
+                     600,
+                     p > 0.6 ? C.ink : C.white,
+                  );
+               }
+               ctx.save();
+               ctx.globalAlpha *= curtain(t, 3.3, 1.4);
+               for (let i = 0; i < 4; i++) {
+                  const x = 915 + i * 100,
+                     h = 32 + i * 38;
+                  rounded(x, 681 - h, 63, h, 6, C.sage, 0.86);
+               }
+               line(876, 681, 1352, 681, C.ink, 3, 0.6);
+               ctx.restore();
+               canvasText(
+                  "Wir machen es für Sie nutzbar.",
+                  CX,
+                  790,
+                  64,
+                  600,
+                  C.ink,
+                  "center",
+                  curtain(t, 4.4, 0.9),
+               );
+            }
+            function slideFinal(t) {
+               drawBackground(C.dark);
+               goldGlow();
+               drawBinaryTiles(
+                  800,
+                  430,
+                  0.08,
+                  C.gold,
+                  17,
+                  reducedMotion ? 0 : t * 0.4,
+               );
+               metalFrame(36, 36, VW - 72, VH - 72, 20, 14);
+               const a = curtain(t, 0.25, 0.8);
+               canvasText(
+                  "Sie haben die Daten.",
+                  CX,
+                  299,
+                  89,
+                  500,
+                  C.white,
+                  "center",
+                  a,
+               );
+               canvasText(
+                  "Wir liefern die Ergebnisse.",
+                  CX,
+                  404,
+                  95,
+                  600,
+                  C.gold,
+                  "center",
+                  a,
+               );
+               const b = curtain(t, 1.2, 0.8);
+               line(635, 515, 965, 515, C.gold, 3, b);
+               canvasText(
+                  "Data Processing as a Service.",
+                  CX,
+                  603,
+                  49,
+                  500,
+                  C.white,
+                  "center",
+                  b,
+               );
+               ctx.save();
+               ctx.globalAlpha *= b * 0.85;
+               richText(
+                  [{ text: "data-processing" }, { text: ".ai", color: C.gold }],
+                  CX,
+                  716,
+                  34,
+                  C.mutedDark,
+                  600,
+               );
+               ctx.restore();
+            }
+            function renderSlide(index, t, dt = 0, updateMotion = false) {
+               switch (index) {
+                  case 0:
+                     slideCompany(t);
+                     break;
+                  case 1:
+                     slideCloud(t, dt, updateMotion);
+                     break;
+                  case 2:
+                     slideNoSetup(t);
+                     break;
+                  case 3:
+                     slideRisks(t);
+                     break;
+                  case 4:
+                     slideSolution(t);
+                     break;
+                  case 5:
+                     slideTime(t);
+                     break;
+                  case 6:
+                     slidePotential(t);
+                     break;
+                  case 7:
+                     slideFinal(t);
+                     break;
+               }
+            }
+            let current = 0;
+            let localTime = 6.95;
+            let isPlaying = false;
+            let finished = false;
+            let raf = 0;
+            let lastFrame = 0;
+            let stageIsInView = true;
+            let previewMode = true;
+            // Autostart wartet auf Sichtbarkeit; Pausen durch Scrollen/Tabwechsel werden fortgesetzt
+            let observed = false,
+               autoPending = false,
+               autoPaused = false;
+            const segments = CONFIG.slides.map((slide, i) => {
+               const b = document.createElement("button");
+               b.type = "button";
+               b.className = "dp-timeline-segment";
+               b.setAttribute("aria-label", `Slide ${i + 1}: ${slide.title}`);
+               b.title = `${i + 1}. ${slide.title}`;
+               b.addEventListener("click", () => goTo(i));
+               timeline.append(b);
+               return b;
+            });
+            function draw() {
+               if (!ctx) return;
+               ctx.setTransform(
+                  canvas.width / VW,
+                  0,
+                  0,
+                  canvas.height / VH,
+                  0,
+                  0,
+               );
+               if (current > 0 && localTime < 0.6 && !reducedMotion) {
+                  renderSlide(
+                     current - 1,
+                     CONFIG.slides[current - 1].duration - 0.001,
+                     0,
+                     false,
+                  );
+                  ctx.save();
+                  ctx.globalAlpha = eInOut(clamp(localTime / 0.6));
+                  renderSlide(current, localTime, 0, false);
+                  ctx.restore();
+               } else {
+                  const visualTime =
+                     reducedMotion && !isPlaying
+                        ? current === 1
+                           ? 11.6
+                           : current === 0
+                             ? 6.95
+                             : current === 7
+                               ? 3
+                               : 6.4
+                        : localTime;
+                  renderSlide(current, visualTime, 0, false);
+               }
+            }
+            function updateControls() {
+               playOverlay.hidden = isPlaying || finished;
+               contactLink.hidden = current !== 7;
+               playLabel.textContent =
+                  current === 0 && !ViewStateManager.isSeen()
+                     ? "Video starten"
+                     : "Fortsetzen";
+               playOverlay.setAttribute("aria-label", playLabel.textContent);
+               previousButton.disabled = current === 0;
+               nextButton.disabled = current === CONFIG.slides.length - 1;
+               const counterText = `${String(current + 1).padStart(2, "0")} / ${String(CONFIG.slides.length).padStart(2, "0")}`;
+               if (slideCounter.textContent !== counterText)
+                  slideCounter.textContent = counterText;
+               if (lastCaption !== current) {
+                  lastCaption = current;
+                  if (mobileCaption) {
+                     mobileCaption.replaceChildren();
+                     const heading = document.createElement("strong");
+                     heading.textContent = CONFIG.slides[current].title;
+                     const paragraph = document.createElement("p");
+                     paragraph.textContent =
+                        transcript[current]?.textContent || "";
+                     mobileCaption.append(heading, paragraph);
+                  }
+               }
+               segments.forEach((b, i) => {
+                  b.classList.toggle("dp-is-done", i < current);
+                  b.setAttribute(
+                     "aria-current",
+                     i === current ? "step" : "false",
+                  );
+                  const value =
+                     i < current
+                        ? 100
+                        : i > current
+                          ? 0
+                          : current === 7
+                            ? 100
+                            : 100 *
+                              clamp(
+                                 localTime / CONFIG.slides[current].duration,
+                              );
+                  b.style.setProperty("--progress", `${value}%`);
+               });
+            }
+            function pause() {
+               if (!isPlaying) return;
+               isPlaying = false;
+               cancelAnimationFrame(raf);
+               raf = 0;
+               lastFrame = 0;
+               updateControls();
+               draw();
+            }
+            function startPlayback() {
+               if (isPlaying) return;
+               autoPaused = false;
+               autoPending = false;
+               if (finished) {
+                  restart();
+                  return;
+               }
+               ViewStateManager.markAsSeen();
+               announcePlay();
+               if (previewMode) {
+                  localTime = 0;
+                  previewMode = false;
+               }
+               isPlaying = true;
+               lastFrame = 0;
+               updateControls();
+               raf = requestAnimationFrame(tick);
+            }
+            function stopOnFinale() {
+               isPlaying = false;
+               finished = true;
+               raf = 0;
+               lastFrame = 0;
+               localTime = 3.2;
+               updateControls();
+               draw();
+            }
+            function tick(now) {
+               if (!isPlaying) return;
+               const dt = lastFrame
+                  ? Math.min((now - lastFrame) / 1000, 0.05)
+                  : 0;
+               lastFrame = now;
+               if (current === 7) {
+                  localTime += dt;
+                  if (localTime >= 3.2) {
+                     stopOnFinale();
+                     return;
+                  }
+               } else {
+                  localTime += dt;
+                  if (localTime >= CONFIG.slides[current].duration) {
+                     const excess = localTime - CONFIG.slides[current].duration;
+                     current += 1;
+                     localTime = Math.min(excess, 0.08);
+                     if (current === 1) resetWords();
+                     if (current === 7) contactLink.hidden = false;
+                  }
+               }
+               if (current === 1 && !reducedMotion) {
+                  const tx = mouse ? (-(mouse.y - CY) / VH) * 1.6 : 0.1;
+                  const ty = mouse ? ((mouse.x - CX) / VW) * 2.2 : 0.3;
+                  vx += (tx - vx) * Math.min(1, dt * 2.5);
+                  vy += (ty - vy) * Math.min(1, dt * 2.5);
+                  const freeze =
+                     1 - eInOut(clamp((localTime - T.SORT) / T.SORT_D));
+                  words.forEach((w) =>
+                     rotate(w.p, vx * dt * freeze, vy * dt * freeze),
+                  );
+               }
+               ctx.setTransform(
+                  canvas.width / VW,
+                  0,
+                  0,
+                  canvas.height / VH,
+                  0,
+                  0,
+               );
+               if (current > 0 && localTime < 0.6 && !reducedMotion) {
+                  renderSlide(
+                     current - 1,
+                     CONFIG.slides[current - 1].duration - 0.001,
+                     0,
+                     false,
+                  );
+                  ctx.save();
+                  ctx.globalAlpha = eInOut(clamp(localTime / 0.6));
+                  renderSlide(current, localTime, 0, false);
+                  ctx.restore();
+               } else if (reducedMotion) {
+                  const show =
+                     current === 1
+                        ? 11.6
+                        : current === 0
+                          ? 6.95
+                          : current === 7
+                            ? 3
+                            : 6.4;
+                  renderSlide(current, show, 0, false);
+               } else renderSlide(current, localTime, dt, false);
+               updateControls();
+               raf = requestAnimationFrame(tick);
+            }
+            function goTo(index) {
+               autoPaused = false;
+               autoPending = false;
+               const dest = Math.round(
+                  clamp(index, 0, CONFIG.slides.length - 1),
+               );
+               ViewStateManager.markAsSeen();
+               const wasPlaying = isPlaying;
+               cancelAnimationFrame(raf);
+               raf = 0;
+               lastFrame = 0;
+               current = dest;
+               finished = dest === CONFIG.slides.length - 1;
+               previewMode = !wasPlaying && !finished;
+               localTime =
+                  wasPlaying && !finished
+                     ? 0
+                     : dest === 0
+                       ? 7.0
+                       : dest === 1
+                         ? 11.6
+                         : dest === 7
+                           ? 3.2
+                           : CONFIG.slides[dest].duration - 0.7;
+               if (dest === 1) resetWords();
+               isPlaying = wasPlaying && !finished;
+               updateControls();
+               draw();
+               if (isPlaying) raf = requestAnimationFrame(tick);
+            }
+            function restart() {
+               cancelAnimationFrame(raf);
+               raf = 0;
+               current = 0;
+               localTime = 0;
+               finished = false;
+               isPlaying = false;
+               lastFrame = 0;
+               previewMode = false;
+               resetWords();
+               startPlayback();
+            }
+            function toggle() {
+               autoPaused = false;
+               autoPending = false;
+               if (finished) {
+                  restart();
+                  return;
+               }
+               if (isPlaying) pause();
+               else startPlayback();
+            }
+            function resize() {
+               const r = stage.getBoundingClientRect();
+               const dpr = Math.min(window.devicePixelRatio || 1, 2);
+               canvas.width = Math.max(1, Math.round(r.width * dpr));
+               canvas.height = Math.max(1, Math.round(r.height * dpr));
+               if (!isPlaying) draw();
+            }
+            const page = document.documentElement;
+            const claimActive = () => {
+               page.dataset.activeVideo = CONFIG.videoId;
+            };
+            function announcePlay() {
+               claimActive();
+               document.dispatchEvent(
+                  new CustomEvent("dpaas:videoplay", {
+                     detail: CONFIG.videoId,
+                  }),
+               );
+            }
+            document.addEventListener("dpaas:videoplay", (e) => {
+               if (e.detail !== CONFIG.videoId) pause();
+            });
+            root.addEventListener("pointerdown", claimActive);
+            root.addEventListener("focusin", claimActive);
+            playOverlay.addEventListener("click", (e) => {
+               e.stopPropagation();
+               toggle();
+            });
+            canvas.addEventListener("click", toggle);
+            previousButton.addEventListener("click", () => goTo(current - 1));
+            nextButton.addEventListener("click", () => goTo(current + 1));
+            replayButton.addEventListener("click", restart);
+            canvas.addEventListener("mousemove", (e) => {
+               const bounds = canvas.getBoundingClientRect();
+               mouse = {
+                  x: ((e.clientX - bounds.left) / bounds.width) * VW,
+                  y: ((e.clientY - bounds.top) / bounds.height) * VH,
+               };
+            });
+            canvas.addEventListener("mouseleave", () => {
+               mouse = null;
+            });
+            window.addEventListener("keydown", (e) => {
+               if (
+                  e.code !== "Space" ||
+                  e.altKey ||
+                  e.ctrlKey ||
+                  e.metaKey ||
+                  e.repeat
+               )
+                  return;
+               const active = page.dataset.activeVideo;
+               if (active ? active !== CONFIG.videoId : !stageIsInView) return;
+               if (e.target?.closest?.("button, a, input, textarea, select"))
+                  return;
+               e.preventDefault();
+               toggle();
+            });
+            document.addEventListener("visibilitychange", () => {
+               if (document.hidden) {
+                  if (isPlaying) {
+                     pause();
+                     autoPaused = true;
+                  }
+               } else if (autoPaused && stageIsInView) startPlayback();
+            });
+            window.addEventListener("resize", resize, { passive: true });
+            if ("ResizeObserver" in window)
+               new ResizeObserver(resize).observe(stage);
+            if ("IntersectionObserver" in window) {
+               const observer = new IntersectionObserver(
+                  (entries) => {
+                     observed = true;
+                     stageIsInView = entries[0]?.intersectionRatio >= 0.55;
+                     if (!stageIsInView && isPlaying) {
+                        pause();
+                        autoPaused = true;
+                     } else if (
+                        stageIsInView &&
+                        !document.hidden &&
+                        (autoPaused || autoPending)
+                     ) {
+                        if (autoPending) localTime = 0;
+                        startPlayback();
+                     }
+                  },
+                  { threshold: [0.0, 0.55, 1.0] },
+               );
+               observer.observe(stage);
+            }
+            function boot() {
+               resetWords();
+               resize();
+               updateControls();
+               if (
+                  ViewStateManager.canAutostart(false) &&
+                  !page.dataset.activeVideo
+               ) {
+                  const hasObserver = "IntersectionObserver" in window;
+                  if (!hasObserver || (observed && stageIsInView)) {
+                     localTime = 0;
+                     startPlayback();
+                  } else autoPending = true;
+               }
+            }
+            if (document.fonts && document.fonts.ready) {
+               document.fonts.ready.then(boot, boot);
+            } else boot();
+         })();
+      </script>
+      <!-- ===== Höhe an die einbettende Seite melden (iframe wächst mit) ===== -->
+      <script>
+         (function () {
+            function send() {
+               parent.postMessage(
+                  { dpaasVideoHeight: document.documentElement.scrollHeight },
+                  "*",
+               );
+            }
+            window.addEventListener("load", send);
+            if ("ResizeObserver" in window)
+               new ResizeObserver(send).observe(document.body);
+            else window.addEventListener("resize", send);
+         })();
+      </script>
+   </body>
+</html>
