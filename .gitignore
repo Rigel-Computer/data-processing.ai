@@ -1,7 +1,7 @@
-### Gitignore typo3_seo
+### Gitignore DPaaS
 
 *.sql
-Docs/
+
 Arbeitsdaten/
 
 # Projekttagebuch. Bleibt lokal: Es nennt Modellnamen, Laufergebnisse und
